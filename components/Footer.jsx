@@ -21,7 +21,7 @@ const Footer = ({
   const [groupLink, setGroupLink] = useState('#');
   const pathname = usePathname();
 
-  if (pathname.startsWith('/p/')) {
+  if (pathname.startsWith('/p/') || pathname.startsWith('/admin/social-studio')) {
     return null;
   }
 

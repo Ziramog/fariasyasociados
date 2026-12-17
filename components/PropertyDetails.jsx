@@ -4,9 +4,11 @@ import { trackPropertyViewed } from '@/utils/analytics';
 import { useSession } from 'next-auth/react';
 import CheckIcon from './icons/CheckIcon';
 import ShareButtons from './ShareButtons';
+import SocialSharePanel from './SocialSharePanel';
 import ScrollReveal from '@/components/shared/ScrollReveal';
 import SectionTitle from '@/components/shared/SectionTitle';
 import { getAreaDisplay, getPriceDisplay } from '@/utils/propertyDisplay';
+import { isSocialRoleAuthorized } from '@/utils/socialFeatureGate';
 
 const ReadMoreText = ({ text, maxChars = 400 }) => {
   const [expanded, setExpanded] = useState(false);
@@ -30,11 +32,27 @@ const ReadMoreText = ({ text, maxChars = 400 }) => {
 
 const PropertyDetails = ({ property }) => {
   const { data: session, status } = useSession();
-  
+  const canSeeSocialPanel = isSocialRoleAuthorized(session);
+  const [socialAccess, setSocialAccess] = useState({ visible: false, enabled: false, shadowed: true });
+
   useEffect(() => {
     if (status === 'loading') return;
     if (property) trackPropertyViewed(property, session?.user?.role);
   }, [property?._id || property?.id, status]);
+
+  useEffect(() => {
+    if (!canSeeSocialPanel) return;
+    let active = true;
+    fetch('/api/social-studio/status')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data) setSocialAccess(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [canSeeSocialPanel]);
 
   const coveredArea = property.covered_area;
   const operationLabel =
@@ -116,6 +134,14 @@ const PropertyDetails = ({ property }) => {
                 <div className="share-wrapper border-t border-[#1C1C1A] pt-8 pb-6 mt-auto">
                   <span className="text-[16px] uppercase text-gray-500 block text-center mb-4">Compartir</span>
                   <ShareButtons property={property} />
+                  {canSeeSocialPanel && socialAccess.visible && (
+                    <SocialSharePanel
+                      property={property}
+                      variant="dark"
+                      shadowed={socialAccess.shadowed}
+                      className="mt-6"
+                    />
+                  )}
                 </div>
               </div>
             </div>
@@ -132,6 +158,14 @@ const PropertyDetails = ({ property }) => {
                 <div className="share-wrapper border-t border-[#1C1C1A] pt-8 pb-6 mt-auto">
                   <span className="text-[16px] uppercase text-gray-500 block text-center mb-4">Compartir</span>
                   <ShareButtons property={property} />
+                  {canSeeSocialPanel && socialAccess.visible && (
+                    <SocialSharePanel
+                      property={property}
+                      variant="dark"
+                      shadowed={socialAccess.shadowed}
+                      className="mt-6"
+                    />
+                  )}
                 </div>
               </div>
             </div>

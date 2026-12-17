@@ -17,6 +17,7 @@ export const DEFAULT_SITE_CONFIG = {
   whatsappDefaultMessage: 'Hola, vengo desde la web de Farias & Asociados y me gustaría recibir más información.',
   analyticsId: '',
   facebookPixelId: '',
+  socialSuiteEnabled: false,
 };
 
 export const getSiteConfig = async () => {
@@ -40,6 +41,7 @@ export const getSiteConfig = async () => {
       whatsappDefaultMessage: config?.whatsappDefaultMessage || DEFAULT_SITE_CONFIG.whatsappDefaultMessage,
       analyticsId: config?.analyticsId || DEFAULT_SITE_CONFIG.analyticsId,
       facebookPixelId: config?.facebookPixelId || DEFAULT_SITE_CONFIG.facebookPixelId,
+      socialSuiteEnabled: Boolean(config?.socialSuiteEnabled),
     };
   } catch (error) {
     console.error('Error fetching site config:', error);

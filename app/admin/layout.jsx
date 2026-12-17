@@ -8,6 +8,10 @@ import { FaChartPie, FaUsers, FaPlusCircle, FaFileInvoiceDollar, FaCog } from 'r
 const AdminLayout = ({ children }) => {
   const pathname = usePathname();
 
+  if (pathname.startsWith('/admin/social-studio')) {
+    return <div className="min-h-screen bg-[#090b10] w-full">{children}</div>;
+  }
+
   let backLink = '/admin';
   let backText = 'Volver al Panel';
 

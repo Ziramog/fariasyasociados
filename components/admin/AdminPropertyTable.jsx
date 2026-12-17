@@ -8,8 +8,11 @@ import { isGranInversion } from '@/utils/filterProperties';
 import { getAvailableStampOptions, getStampDisplay, RESERVED_SYSTEM_STATUSES } from '@/utils/propertyDisplay';
 import SocialStoryGenerator from '@/components/admin/SocialStoryGenerator';
 import XintelExporter from '@/components/admin/XintelExporter';
+import SocialSharePanel from '@/components/SocialSharePanel';
+import { formatPriceDisplay } from '@/utils/priceUtils';
+import { Share2, Lock, X } from 'lucide-react';
 
-const AdminPropertyTable = ({ properties = [], customLabels = [], defaultType = '', defaultGranInversion = false, defaultFeatured = '', defaultPublished = '' }) => {
+const AdminPropertyTable = ({ properties = [], customLabels = [], socialAccess = { visible: false, enabled: false, shadowed: false }, defaultType = '', defaultGranInversion = false, defaultFeatured = '', defaultPublished = '' }) => {
   const router = useRouter();
   const [items, setItems] = useState(properties);
   const [search, setSearch] = useState('');
@@ -20,11 +23,21 @@ const AdminPropertyTable = ({ properties = [], customLabels = [], defaultType = 
   const [filterGranInversion, setFilterGranInversion] = useState(defaultGranInversion ? 'yes' : '');
   const [filterPublished, setFilterPublished] = useState(defaultPublished);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const [shareProp, setShareProp] = useState(null);
 
   // Sync state with props when data is refreshed from server
   useEffect(() => {
     setItems(properties);
   }, [properties]);
+
+  useEffect(() => {
+    if (!shareProp) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setShareProp(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [shareProp]);
 
   const filtered = useMemo(() => {
     let result = items;
@@ -319,6 +332,30 @@ const AdminPropertyTable = ({ properties = [], customLabels = [], defaultType = 
                   <div className="grid grid-cols-2 justify-end gap-1.5 w-[136px] xl:w-[152px] ml-auto">
                     <XintelExporter property={prop} />
                     <SocialStoryGenerator property={prop} />
+                    {socialAccess?.visible && (
+                      <button
+                        type="button"
+                        onClick={() => setShareProp(prop)}
+                        className={`col-span-2 inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold w-full px-2 py-1.5 rounded-sm border transition-colors ${
+                          socialAccess.shadowed
+                            ? 'text-amber-300/90 bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/30'
+                            : 'text-[#fe8b01] bg-[#fe8b01]/10 hover:bg-[#fe8b01]/20 border-[#fe8b01]/35'
+                        }`}
+                        title={
+                          socialAccess.shadowed
+                            ? 'Publicador IG / FB Pro (Vista previa · Requiere activación)'
+                            : 'Exportar Historia / Carrusel IG & FB'
+                        }
+                      >
+                        {socialAccess.shadowed ? <Lock className="w-3 h-3" /> : <Share2 className="w-3 h-3" />}
+                        <span>Redes IG/FB</span>
+                        {socialAccess.shadowed && (
+                          <span className="text-[9px] uppercase tracking-wider px-1 py-0.2 rounded bg-amber-500/20 text-amber-300 font-bold">
+                            Pro
+                          </span>
+                        )}
+                      </button>
+                    )}
                     <Link href={`/admin/properties/${prop._id}/edit`}
                       className="inline-flex items-center justify-center gap-1 bg-[var(--color-brand)] hover:bg-[var(--color-brand-dark)] text-white text-[12px] font-semibold w-full px-2 py-1.5 rounded-sm transition-colors"
                       title="Editar">
@@ -431,6 +468,24 @@ const AdminPropertyTable = ({ properties = [], customLabels = [], defaultType = 
               <div className="flex items-center gap-2">
                 <XintelExporter property={prop} />
                 <SocialStoryGenerator property={prop} />
+                {socialAccess?.visible && (
+                  <button
+                    type="button"
+                    onClick={() => setShareProp(prop)}
+                    className={`inline-flex items-center justify-center w-8 h-8 border rounded-sm transition-colors ${
+                      socialAccess.shadowed
+                        ? 'text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/30'
+                        : 'text-[#fe8b01] bg-[#fe8b01]/10 hover:bg-[#fe8b01]/20 border-[#fe8b01]/35'
+                    }`}
+                    title={
+                      socialAccess.shadowed
+                        ? 'Publicador IG / FB Pro (Vista previa)'
+                        : 'Exportar Historia / Carrusel IG & FB'
+                    }
+                  >
+                    {socialAccess.shadowed ? <Lock className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
+                  </button>
+                )}
                 <Link href={`/admin/properties/${prop._id}/edit`}
                   className="inline-flex items-center justify-center w-8 h-8 bg-[var(--color-brand)] hover:bg-[var(--color-brand-dark)] text-white rounded-sm transition-colors">
                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5m-1.414-9.414a2 2 0 1 1 2.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
@@ -449,6 +504,58 @@ const AdminPropertyTable = ({ properties = [], customLabels = [], defaultType = 
           </div>
         )}
       </div>
+
+      {/* Modal de exportación a Instagram / Facebook */}
+      {shareProp && (
+        <div
+          className="fixed inset-0 z-[150] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+          onClick={() => setShareProp(null)}
+        >
+          <div
+            className="w-full max-w-md bg-[#161616] border border-[#2a2a2a] rounded-sm shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[#252525] bg-[#121212]">
+              <div className="flex items-center gap-3 min-w-0">
+                {shareProp.images?.[0]?.url && (
+                  <img
+                    src={shareProp.images[0].url}
+                    alt=""
+                    className="w-11 h-11 rounded-sm object-cover shrink-0 bg-[#222]"
+                  />
+                )}
+                <div className="min-w-0">
+                  <p className="text-[11px] uppercase tracking-wider text-[#fe8b01] font-semibold">
+                    Publicar en IG / FB {socialAccess?.shadowed ? '· Pro' : ''}
+                  </p>
+                  <h3 className="text-[14px] font-semibold text-white truncate">
+                    {shareProp.name}
+                  </h3>
+                  <p className="text-[12px] text-[#999] truncate">
+                    {[shareProp.location?.city, formatPriceDisplay(shareProp.price, shareProp.operation)].filter(Boolean).join(' · ')}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShareProp(null)}
+                className="p-1.5 text-[#888] hover:text-white transition-colors shrink-0"
+                aria-label="Cerrar modal"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-4 pt-2">
+              <SocialSharePanel
+                property={shareProp}
+                variant="dark"
+                shadowed={Boolean(socialAccess?.shadowed)}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

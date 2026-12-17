@@ -21,6 +21,7 @@ const SiteConfigSchema = new Schema({
   analyticsId: { type: String, default: '' },
   facebookPixelId: { type: String, default: '' },
   whatsappDefaultMessage: { type: String, default: 'Hola, vengo desde la web y me gustaría recibir más información.' },
+  socialSuiteEnabled: { type: Boolean, default: false },
   
   // Custom Labels
   customPropertyLabels: { 

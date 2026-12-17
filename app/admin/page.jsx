@@ -23,9 +23,12 @@ import {
   Layers,
   CheckCircle,
   FileText,
-  MessageCircle
+  MessageCircle,
+  Palette
 } from 'lucide-react';
 import MotionCard from '@/components/admin/MotionCard';
+import ProFeatureGate from '@/components/admin/ProFeatureGate';
+import { resolveServerSocialAccess } from '@/utils/socialServerGate';
 
 const AdminPage = async () => {
   await connectDB();
@@ -59,6 +62,7 @@ const AdminPage = async () => {
   const session = await getSessionUser();
   const superAdminEmails = ['ingjuangomariz@gmail.com', 'fariasyasociadosweb@gmail.com'];
   const isSuperAdmin = session?.role === 'superadmin' || superAdminEmails.includes(session?.user?.email);
+  const { access: socialAccess } = await resolveServerSocialAccess();
 
   const NAV_LINKS = [
     { label: 'CRM', href: isSuperAdmin ? '/admin/crm' : '#', Icon: User, color: isSuperAdmin ? '#fe8b01' : '#555', disabled: !isSuperAdmin, badge: !isSuperAdmin ? 'En desarrollo' : null },
@@ -66,6 +70,17 @@ const AdminPage = async () => {
     { label: 'Propuestas', href: '/admin/quotations', Icon: FileText, color: '#3B82F6' },
     { label: 'Comunidad', href: '/admin/subscribers', Icon: MessageCircle, color: '#25D366' },
     { label: 'Reseñas', href: '/admin/reviews', Icon: Star, color: '#FFD700' },
+    ...(socialAccess.visible
+      ? [
+          {
+            label: 'Social Studio',
+            href: '/admin/social-studio',
+            Icon: Palette,
+            color: '#fe8b01',
+            proShadowed: socialAccess.shadowed,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -122,54 +137,72 @@ const AdminPage = async () => {
         </div>
       </div>
 
-      {/* Navigation links: 4 cards */}
+      {/* Navigation links */}
       <div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           {NAV_LINKS.map((link, index) => {
             const tooltipText = 
               link.label === 'CRM' ? 'Gestión de clientes, perfiles de búsqueda, seguimiento y actividades.' :
               link.label === 'Perfil' ? 'Administra información personal, firma PDF y configuraciones de contacto.' :
               link.label === 'Propuestas' ? 'Crea y gestiona presupuestos en PDF o web para tus clientes.' :
               link.label === 'Comunidad' ? 'Gestiona contactos, suscripciones y boletines.' :
+              link.label === 'Social Studio' ? 'Suite creativa para placas de Feed, Historias, Portada FB, copy IA y retoque fotográfico.' :
               'Modera y visualiza las reseñas y testimonios públicos.';
+
+            const cardBody = link.proShadowed ? (
+              <ProFeatureGate
+                shadowed={true}
+                variant="card"
+                badgeText="Pro · Lista"
+                title="Social Studio 2.9 Pro"
+                description="Estudio visual integrado con 11 formatos (Feed 4:5, Historias 9:16 y Portada FB), asistente de copy IA y retoque fotográfico. Listo para activar en tu plan."
+              >
+                <div className="block h-full bg-[#161616] border border-[#222] rounded-sm p-5 text-center">
+                  <link.Icon className="w-7 h-7 mx-auto mb-3 opacity-80" style={{ color: link.color }} strokeWidth={1.5} />
+                  <p className="text-[11px] font-medium text-[#888] uppercase tracking-wider">{link.label}</p>
+                </div>
+              </ProFeatureGate>
+            ) : (
+              <div className="relative group h-full">
+                {link.disabled ? (
+                  <div className="block h-full bg-[#161616] border border-[#222] rounded-sm p-5 text-center cursor-not-allowed opacity-60">
+                    <link.Icon className="w-7 h-7 mx-auto mb-3 opacity-50" style={{ color: link.color }} strokeWidth={1.5} />
+                    <p className="text-[11px] font-medium text-[#888] uppercase tracking-wider">{link.label}</p>
+                    {link.badge && (
+                      <span className="absolute top-2 left-1/2 -translate-x-1/2 bg-[#fe8b01]/20 text-[#fe8b01] text-[8px] font-bold px-2 py-0.5 rounded-full uppercase whitespace-nowrap">
+                        {link.badge}
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <Link
+                    href={link.href}
+                    className="block h-full bg-[#161616] border border-[#222] rounded-sm p-5 hover:border-[#333] transition-colors text-center group-hover:bg-[#1a1a1a]"
+                  >
+                    <link.Icon className="w-7 h-7 mx-auto mb-3 opacity-80 group-hover:opacity-100 transition-opacity" style={{ color: link.color }} strokeWidth={1.5} />
+                    <p className="text-[11px] font-medium text-[#888] uppercase tracking-wider">{link.label}</p>
+                  </Link>
+                )}
+
+                <div className="absolute top-2 right-2 group/help cursor-help">
+                  <div className="p-1 rounded-full hover:bg-[#1C1C1A]/10 transition-colors">
+                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[#666] group-hover/help:text-white">
+                       <circle cx="12" cy="12" r="10"></circle>
+                       <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                       <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                     </svg>
+                  </div>
+                  {/* Tooltip Popup */}
+                  <div className="absolute bottom-full right-0 mb-2 w-48 sm:w-56 bg-[#0a0a0a] border border-[#333] rounded-sm p-3 shadow-2xl opacity-0 pointer-events-none group-hover/help:opacity-100 transition-opacity duration-200 z-20">
+                    <p className="text-[10px] text-[#aaa] leading-relaxed">{tooltipText}</p>
+                  </div>
+                </div>
+              </div>
+            );
 
             return (
               <MotionCard key={link.label} delay={0.4 + index * 0.1} color={link.color}>
-                <div className="relative group h-full">
-                  {link.disabled ? (
-                    <div className="block h-full bg-[#161616] border border-[#222] rounded-sm p-5 text-center cursor-not-allowed opacity-60">
-                      <link.Icon className="w-7 h-7 mx-auto mb-3 opacity-50" style={{ color: link.color }} strokeWidth={1.5} />
-                      <p className="text-[11px] font-medium text-[#888] uppercase tracking-wider">{link.label}</p>
-                      {link.badge && (
-                        <span className="absolute top-2 left-1/2 -translate-x-1/2 bg-[#fe8b01]/20 text-[#fe8b01] text-[8px] font-bold px-2 py-0.5 rounded-full uppercase whitespace-nowrap">
-                          {link.badge}
-                        </span>
-                      )}
-                    </div>
-                  ) : (
-                    <Link
-                      href={link.href}
-                      className="block h-full bg-[#161616] border border-[#222] rounded-sm p-5 hover:border-[#333] transition-colors text-center group-hover:bg-[#1a1a1a]"
-                    >
-                      <link.Icon className="w-7 h-7 mx-auto mb-3 opacity-80 group-hover:opacity-100 transition-opacity" style={{ color: link.color }} strokeWidth={1.5} />
-                      <p className="text-[11px] font-medium text-[#888] uppercase tracking-wider">{link.label}</p>
-                    </Link>
-                  )}
-
-                  <div className="absolute top-2 right-2 group/help cursor-help">
-                    <div className="p-1 rounded-full hover:bg-[#1C1C1A]/10 transition-colors">
-                       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[#666] group-hover/help:text-white">
-                         <circle cx="12" cy="12" r="10"></circle>
-                         <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
-                         <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                       </svg>
-                    </div>
-                    {/* Tooltip Popup */}
-                    <div className="absolute bottom-full right-0 mb-2 w-48 sm:w-56 bg-[#0a0a0a] border border-[#333] rounded-sm p-3 shadow-2xl opacity-0 pointer-events-none group-hover/help:opacity-100 transition-opacity duration-200 z-20">
-                      <p className="text-[10px] text-[#aaa] leading-relaxed">{tooltipText}</p>
-                    </div>
-                  </div>
-                </div>
+                {cardBody}
               </MotionCard>
             );
           })}

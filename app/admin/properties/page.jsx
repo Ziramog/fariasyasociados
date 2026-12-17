@@ -11,11 +11,13 @@ import Property from '@/models/Property';
 import { convertToSerializeableObject } from '@/utils/convertToObject';
 import AdminPropertyTable from '@/components/admin/AdminPropertyTable';
 import SiteConfig from '@/models/SiteConfig';
+import { resolveServerSocialAccess } from '@/utils/socialServerGate';
 
 const AdminPropertiesPage = async ({ searchParams }) => {
   await connectDB();
 
-  const [properties, config] = await Promise.all([
+  const [{ access: socialAccess }, properties, config] = await Promise.all([
+    resolveServerSocialAccess(),
     Property.find({}).sort({ createdAt: -1 }).lean(),
     SiteConfig.findOne({}).lean()
   ]);
@@ -42,6 +44,7 @@ const AdminPropertiesPage = async ({ searchParams }) => {
       <AdminPropertyTable 
         properties={serialized} 
         customLabels={customLabels}
+        socialAccess={socialAccess}
         defaultType={searchParams?.type || ''} 
         defaultGranInversion={searchParams?.granInversion === 'true'} 
         defaultFeatured={searchParams?.is_featured === 'true' ? 'yes' : ''}

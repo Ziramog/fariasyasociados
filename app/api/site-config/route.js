@@ -26,6 +26,7 @@ export async function GET() {
       analyticsId: config?.analyticsId || '',
       facebookPixelId: config?.facebookPixelId || '',
       whatsappDefaultMessage: config?.whatsappDefaultMessage || 'Hola, vengo desde la web y me gustaría recibir más información.',
+      socialSuiteEnabled: Boolean(config?.socialSuiteEnabled),
     });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });
@@ -64,6 +65,9 @@ export async function PATCH(request) {
     if (body.analyticsId !== undefined) update.analyticsId = body.analyticsId;
     if (body.facebookPixelId !== undefined) update.facebookPixelId = body.facebookPixelId;
     if (body.whatsappDefaultMessage !== undefined) update.whatsappDefaultMessage = body.whatsappDefaultMessage;
+    if (body.socialSuiteEnabled !== undefined && sessionUser.role === 'superadmin') {
+      update.socialSuiteEnabled = Boolean(body.socialSuiteEnabled);
+    }
     
     if (Object.keys(update).length === 0) {
       return NextResponse.json({ success: true });

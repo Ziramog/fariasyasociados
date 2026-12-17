@@ -219,6 +219,36 @@ export default function ContentManagerPage() {
                 description="Mensaje por defecto que enviarán los clientes cuando hagan clic en el botón de WhatsApp de una propiedad."
               />
             </div>
+            <div className="md:col-span-2 pt-4 border-t border-purple-900/30 flex items-center justify-between gap-4">
+              <div>
+                <p className="text-[11px] font-bold text-purple-400 uppercase tracking-widest mb-1">
+                  Módulo Social Pro (Instagram Suite + Social Studio 2.9)
+                </p>
+                <p className="text-[12px] text-zinc-500 leading-relaxed">
+                  Si está desactivado, los administradores ven las herramientas bloqueadas (modo shadowed Pro) hasta contratar el módulo. Superadmin siempre tiene acceso completo.
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={Boolean(config?.socialSuiteEnabled)}
+                onClick={() =>
+                  setConfig((prev) => ({
+                    ...prev,
+                    socialSuiteEnabled: !prev?.socialSuiteEnabled,
+                  }))
+                }
+                className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
+                  config?.socialSuiteEnabled ? 'bg-emerald-500' : 'bg-zinc-700'
+                }`}
+              >
+                <span
+                  className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                    config?.socialSuiteEnabled ? 'translate-x-6' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+            </div>
           </div>
         </div>
 

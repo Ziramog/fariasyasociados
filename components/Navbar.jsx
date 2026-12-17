@@ -34,7 +34,7 @@ const Navbar = ({ contactEmail = 'info@fariasyasociados.com.ar', contactPhone = 
 
   const isMobileLargeHeader = false; // Forced small by user request
 
-  if (pathname.startsWith('/p/')) return null;
+  if (pathname.startsWith('/p/') || pathname.startsWith('/admin/social-studio')) return null;
 
   useEffect(() => {
     const handleResize = () => setIsMobileMenuOpen(false);
