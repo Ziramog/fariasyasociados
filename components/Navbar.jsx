@@ -34,8 +34,6 @@ const Navbar = ({ contactEmail = 'info@fariasyasociados.com.ar', contactPhone = 
 
   const isMobileLargeHeader = false; // Forced small by user request
 
-  if (pathname.startsWith('/p/') || pathname.startsWith('/admin/social-studio')) return null;
-
   useEffect(() => {
     const handleResize = () => setIsMobileMenuOpen(false);
     window.addEventListener('resize', handleResize);
@@ -70,6 +68,10 @@ const Navbar = ({ contactEmail = 'info@fariasyasociados.com.ar', contactPhone = 
     document.addEventListener('click', close);
     return () => document.removeEventListener('click', close);
   }, [desktopDropdown]);
+
+  if (pathname?.startsWith('/p/') || pathname?.startsWith('/admin/social-studio')) {
+    return null;
+  }
 
   return (
     <>
